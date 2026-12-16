@@ -74,6 +74,8 @@ export interface OrderConfig {
   slots?: TextSlot[];
   /** Width of the picture the slot coordinates were measured on (default 1000). */
   slotWidth?: number;
+  /** Pictures for the product tile only (1 or 2, e.g. brochure outside + inside); the order page is unchanged. */
+  tileImages?: string[];
   /** Draw the preview at least this wide so text on a small picture stays sharp. */
   minPreviewWidth?: number;
   note?: string;

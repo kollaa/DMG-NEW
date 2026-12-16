@@ -98,8 +98,8 @@ SET @order     := CONCAT('{"mode":"order","fields":[', @contact, ',', @email, ',
 -- Banner Stands
 CALL dmg_upsert_product(@company, 'Banner Stands', 'General Table Top Banner',
   '',  -- no description line (user request); price shows in the header
-  CONCAT('{"mode":"order","unitPrice":49.99,"frontLabel":"Banner Stand","gallery":[',
-         '{"label":"Banner Artwork","url":"/images/sp-table-top-banner-artwork.jpg"}],"fields":[',
+  CONCAT('{"mode":"order","unitPrice":49.99,"frontLabel":"Banner Artwork","gallery":[',
+         '{"label":"Banner Stand","url":"/images/table-top-banner.jpg"}],"fields":[',
          '{"key":"equipment","label":"Equipment needed?","type":"select","required":true,',
          '"options":["Yes - banner stand and insert","Insert only"]},',
          @contact, ',', @division, ',', @email, ',', @shipping, ']}'));
@@ -115,14 +115,20 @@ CALL dmg_upsert_product(@company, 'Bill Inserts', 'Tank Monitors Bill Insert',
   'Bill stuffer promoting tank monitoring.', @order_div);
 
 -- Brochures
--- Agriculture / Commercial: mockup is image_url; Outside / Inside spreads are extra previews.
+-- Agriculture / Commercial: mockup is image_url (order page "Overview"); Outside / Inside
+-- spreads are extra previews. "tileImages": the Brochures page tile shows Outside + Inside
+-- (like a door hanger's front + back) instead of the mockup.
 CALL dmg_upsert_product(@company, 'Brochures', 'Agriculture Brochure', NULL,
-  CONCAT('{"mode":"order","frontLabel":"Overview","gallery":[',
+  CONCAT('{"mode":"order","frontLabel":"Overview",',
+         '"tileImages":["/images/sp-agriculture-brochure-outside-web.jpg","/images/sp-agriculture-brochure-inside-web.jpg"],',
+         '"gallery":[',
          '{"label":"Outside","url":"/images/sp-agriculture-brochure-outside-web.jpg"},',
          '{"label":"Inside","url":"/images/sp-agriculture-brochure-inside-web.jpg"}],',
          '"fields":[', @contact, ',', @division, ',', @email, ',', @shipping, ']}'));
 CALL dmg_upsert_product(@company, 'Brochures', 'Commercial Brochure', NULL,
-  CONCAT('{"mode":"order","frontLabel":"Overview","gallery":[',
+  CONCAT('{"mode":"order","frontLabel":"Overview",',
+         '"tileImages":["/images/sp-commercial-brochure-outside-web.jpg","/images/sp-commercial-brochure-inside-web.jpg"],',
+         '"gallery":[',
          '{"label":"Outside","url":"/images/sp-commercial-brochure-outside-web.jpg"},',
          '{"label":"Inside","url":"/images/sp-commercial-brochure-inside-web.jpg"}],',
          '"fields":[', @contact, ',', @division, ',', @email, ',', @shipping, ']}'));
@@ -201,20 +207,25 @@ CALL dmg_upsert_product(@company, 'Door Hangers', 'Invoice Door Hanger', NULL,
 CALL dmg_upsert_product(@company, 'Door Hangers', 'Missed Service Door Hanger', NULL, @order_div);
 
 -- Envelopes
-CALL dmg_upsert_product(@company, 'Envelopes', 'Envelope - Hindsville, AR', NULL, @order_div);
+-- Envelope: tile uses a square copy (envelope on a soft grey background) so the long white
+-- envelope stands out and fills the tile; the order page shows the original.
+CALL dmg_upsert_product(@company, 'Envelopes', 'Envelope - Hindsville, AR', NULL,
+  CONCAT('{"mode":"order","tileImages":["/images/envelope-tile.jpg"],"fields":[',
+         @contact, ',', @division, ',', @email, ',', @shipping, ']}'));
 
 -- Flyers (fill in the event details, then download the flyer)
 CALL dmg_upsert_product(@company, 'Flyers', 'Customer Appreciation Day Flyer',
   'Fill in your event details and download the flyer.',
-  -- "slots": the entered details replace the flyer's sample text (cust-app-flyer.jpg, 1000px).
-  CONCAT('{"mode":"download","overlay":"slots","slotWidth":1000,"slots":[',
-         '{"text":"{date} | {time}","box":[370,400,260,29],"x":500,"y":419,"size":20,"bold":true,',
+  -- "slots": the entered details replace the flyer's sample text (cust-app-flyer.jpg, 631x793,
+  -- trimmed from 1000x1000 at offset 184,94 so the tile fills; positions shifted to match).
+  CONCAT('{"mode":"download","overlay":"slots","slotWidth":631,"slots":[',
+         '{"text":"{date} | {time}","box":[186,306,260,29],"x":316,"y":325,"size":20,"bold":true,',
          '"color":"#2a327b","sepColor":"#c62828","align":"center"},',
-         '{"text":"{location}","box":[370,430,260,25],"x":500,"y":448,"size":20,"bold":true,',
+         '{"text":"{location}","box":[186,336,260,25],"x":316,"y":354,"size":20,"bold":true,',
          '"color":"#2a327b","align":"center"},',
-         '{"text":"{whatToExpect}","box":[270,512,385,96],"x":277,"y":530,"size":15,',
+         '{"text":"{whatToExpect}","box":[86,418,385,96],"x":93,"y":436,"size":15,',
          '"color":"#111111","align":"left","prefix":"\\u2713 ","lineHeight":23.3,"maxLines":4},',
-         '{"text":"For more information, call us at {phone}","box":[300,812,400,27],"x":500,"y":832,',
+         '{"text":"For more information, call us at {phone}","box":[116,718,400,27],"x":316,"y":738,',
          '"size":15,"color":"#ffffff","align":"center"}],',
          '"fields":[',
          '{"key":"date","label":"Date","type":"date","required":true},',
@@ -254,7 +265,7 @@ CALL dmg_upsert_product(@company, 'Logos', 'Scott Petroleum Logo (PDF)',
 
 CALL dmg_upsert_product(@company, 'Logos', 'Scott Petroleum Logo (PNG)',
   'Scott Petroleum logo as PNG image files with a transparent background.',
-  CONCAT('{"mode":"download","frontLabel":"Main","gallery":[',
+  CONCAT('{"mode":"download","frontLabel":"Main","tileImages":["/images/sp-logo-main-pdf.png"],"gallery":[',
          '{"label":"Landscape","url":"/images/sp-logo-landscape.png"}],"downloads":[',
          '{"label":"Main logo (PNG)","url":"/files/scott/logos/Scott_logo-main.png"},',
          '{"label":"Main logo, all white (PNG)","url":"/files/scott/logos/Scott_logo-main-all-white.png","dark":true},',
@@ -266,8 +277,10 @@ CALL dmg_upsert_product(@company, 'Logos', 'Scott Petroleum Logo (PNG)',
          '{"label":"Favicon 48x48 (PNG)","url":"/files/scott/logos/Scott_logo-main-48x48-favicon.png"}]}'));
 
 -- Maps
+-- Full Map: the picture is wide; its tile uses a square copy (same grey background added
+-- above and below) so all four map tiles look alike. Order page shows the original.
 CALL dmg_upsert_product(@company, 'Maps', 'Full Map', 'All Scott Petroleum locations.',
-  '{"mode":"download","downloads":[{"label":"Full Map (PDF)","url":"/files/scott/SP_FullMap-Final.pdf","preview":"/images/sp-map-full.jpg"}]}');
+  '{"mode":"download","tileImages":["/images/sp-map-full-tile.jpg"],"downloads":[{"label":"Full Map (PDF)","url":"/files/scott/SP_FullMap-Final.pdf","preview":"/images/sp-map-full.jpg"}]}');
 CALL dmg_upsert_product(@company, 'Maps', 'Mississippi Map', NULL,
   '{"mode":"download","downloads":[{"label":"Mississippi Map (PDF)","url":"/files/scott/SP_MSMapComp.pdf","preview":"/images/sp-map-mississippi.jpg"}]}');
 CALL dmg_upsert_product(@company, 'Maps', 'Louisiana Map', NULL,
@@ -283,7 +296,8 @@ CALL dmg_upsert_product(@company, 'Notecards', 'Blank Thank You Notecard', NULL,
 -- download; slide previews were rendered from its PDF export.
 CALL dmg_upsert_product(@company, 'Presentation Template', 'PowerPoint Presentation Template',
   'Scott Petroleum PowerPoint template (editable .pptx): 5 slide layouts.',
-  CONCAT('{"mode":"download","frontLabel":"Slide 1","gallery":[',
+  CONCAT('{"mode":"download","frontLabel":"Slide 1",',
+         '"tileImages":["/images/sp-ppt-slide-1.jpg","/images/sp-ppt-slide-2.jpg"],"gallery":[',
          '{"label":"Slide 2","url":"/images/sp-ppt-slide-2.jpg"},',
          '{"label":"Slide 3","url":"/images/sp-ppt-slide-3.jpg"},',
          '{"label":"Slide 4","url":"/images/sp-ppt-slide-4.jpg"},',

@@ -12,8 +12,8 @@ SET SQL_SAFE_UPDATES = 0;
 
 SET @company := (SELECT id FROM companies WHERE name = 'Scott' LIMIT 1);
 
--- Banner Stands (mockup)
-UPDATE products SET image_url = '/images/table-top-banner.jpg', image_url_back = NULL
+-- Banner Stands: flat banner artwork first (user request); the stand mockup is a gallery view.
+UPDATE products SET image_url = '/images/sp-table-top-banner-artwork.jpg', image_url_back = NULL
  WHERE company_id = @company AND name = 'General Table Top Banner';
 
 -- Bill Inserts (front / back, rendered from the print PDFs)

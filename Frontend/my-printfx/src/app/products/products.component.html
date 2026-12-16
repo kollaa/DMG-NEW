@@ -26,45 +26,54 @@
         <div class="product-wrapper">
 
           <!-- White preview card — image only -->
-          <div class="product-card" [class.side-by-side]="product.imageUrlBack && isSideBySide(product)">
+          <div class="product-card" [class.side-by-side]="tileBack(product) && isSideBySide(product)">
             <div class="product-preview">
 
-              @if (!product.imageUrl) {
+              @if (!tileFront(product)) {
                 <!-- No artwork uploaded yet -->
                 <div class="preview-placeholder">
                   <span class="material-icons">{{ isDownloadOnly(product) ? 'download' : 'image' }}</span>
                   <span>{{ product.name }}</span>
                 </div>
-              } @else if (!product.imageUrlBack || !isSideBySide(product)) {
-                <!-- Stacked layout (Business Cards) -->
+              } @else if (!tileBack(product)) {
+                <!-- One picture: fills the tile -->
+                <div class="preview-single">
+                  <img
+                    [src]="tileFront(product)"
+                    [alt]="product.name"
+                    (error)="onImageError($event)"
+                  />
+                </div>
+              } @else if (!isSideBySide(product)) {
+                <!-- Wide front + back: stacked (e.g. Business Cards, Bill Inserts) -->
                 <div class="preview-stacked">
                   <img
                     class="img-front"
-                    [src]="product.imageUrl"
+                    [src]="tileFront(product)"
                     [alt]="product.name"
+                    (load)="onFrontLoad(product, $event)"
                     (error)="onImageError($event)"
                   />
-                  @if (product.imageUrlBack) {
-                    <img
-                      class="img-back"
-                      [src]="product.imageUrlBack"
-                      [alt]="product.name + ' back'"
-                      (error)="onImageError($event)"
-                    />
-                  }
+                  <img
+                    class="img-back"
+                    [src]="tileBack(product)"
+                    [alt]="product.name + ' back'"
+                    (error)="onImageError($event)"
+                  />
                 </div>
               } @else {
-                <!-- Side by side layout (Rack Cards) -->
+                <!-- Tall front + back: side by side (e.g. Door Hangers, Rack Cards) -->
                 <div class="preview-side-by-side">
                   <img
                     class="img-panel"
-                    [src]="product.imageUrl"
+                    [src]="tileFront(product)"
                     [alt]="product.name"
+                    (load)="onFrontLoad(product, $event)"
                     (error)="onImageError($event)"
                   />
                   <img
                     class="img-panel"
-                    [src]="product.imageUrlBack"
+                    [src]="tileBack(product)"
                     [alt]="product.name + ' back'"
                     (error)="onImageError($event)"
                   />

@@ -5,7 +5,7 @@ import { CompanyService } from '../../service/company.service';
 import { CompanyContextService } from '../../service/company-contextservice';
 import { CategoryService } from '../../service/category.service';
 import { Product } from '../../Bean/product';
-import { isDownloadOnly, parseOrderConfig } from '../../Bean/order-config';
+import { isDownloadOnly, parseOrderConfig, resolveFileUrl } from '../../Bean/order-config';
 import { Company } from '../../Bean/company';
 
 @Component({
@@ -117,7 +117,35 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   isSideBySide(product: Product): boolean {
     const name = product.name.toLowerCase();
+    const shape = this.portrait[product.id];
+    if (shape !== undefined) return shape;          // decided from the picture once it has loaded
     return this.sideBySideKeywords.some(keyword => name.includes(keyword));
+  }
+
+  /** Tile pictures: order_config "tileImages" when set (e.g. brochure outside + inside), else image_url / image_url_back. */
+  private tileCache: Record<number, { front: string | null; back: string | null }> = {};
+
+  private tile(product: Product): { front: string | null; back: string | null } {
+    let t = this.tileCache[product.id];
+    if (!t) {
+      const images = parseOrderConfig(product.orderConfig)?.tileImages;
+      t = images?.length
+        ? { front: resolveFileUrl(images[0]), back: images[1] ? resolveFileUrl(images[1]) : null }
+        : { front: product.imageUrl || null, back: product.imageUrlBack || null };
+      this.tileCache[product.id] = t;
+    }
+    return t;
+  }
+
+  tileFront(product: Product): string | null { return this.tile(product).front; }
+  tileBack(product: Product): string | null { return this.tile(product).back; }
+
+  /** Tall (portrait) front pictures sit side by side with their back; wide ones stack. */
+  private portrait: Record<number, boolean> = {};
+
+  onFrontLoad(product: Product, event: Event): void {
+    const img = event.target as HTMLImageElement;
+    this.portrait[product.id] = img.naturalHeight > img.naturalWidth;
   }
 
   goBack(): void {
