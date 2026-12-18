@@ -29,6 +29,15 @@ public interface ProductCategoryRepository extends JpaRepository<ProductCategory
             nativeQuery = true)
     List<Object[]> countByCategoryForCompany(@Param("companyId") Long companyId);
 
+    // [categoryId, imageUrl] of the first product (lowest id) with a picture, per category
+    @Query(value = "SELECT pc.category_id, p.image_url FROM product_category pc "
+            + "JOIN products p ON p.id = pc.product_id "
+            + "WHERE p.company_id = :companyId AND p.id = ("
+            + "  SELECT MIN(p2.id) FROM product_category pc2 JOIN products p2 ON p2.id = pc2.product_id "
+            + "  WHERE pc2.category_id = pc.category_id AND p2.image_url IS NOT NULL AND p2.image_url <> '')",
+            nativeQuery = true)
+    List<Object[]> firstImageByCategoryForCompany(@Param("companyId") Long companyId);
+
     @Query(value = "SELECT p.id FROM products p "
             + "JOIN product_category pc ON pc.product_id = p.id "
             + "WHERE p.company_id = :companyId AND pc.category_id = :categoryId",

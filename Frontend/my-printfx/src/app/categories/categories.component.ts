@@ -4,6 +4,7 @@ import { CompanyService } from '../../service/company.service';
 import { CompanyContextService } from '../../service/company-contextservice';
 import { Category } from '../../Bean/Category';
 import { CategoryService } from '../../service/category.service';
+import { resolveFileUrl } from '../../Bean/order-config';
 
 @Component({
   selector: 'app-categories',
@@ -63,6 +64,10 @@ export class CategoriesComponent implements OnInit, OnDestroy {
         this.errorMessage = 'Could not load categories.';
       }
     });
+  }
+
+  tileImage(category: Category): string | null {
+    return category.imageUrl ? resolveFileUrl(category.imageUrl) : null;
   }
 
   openCategory(category: Category): void {

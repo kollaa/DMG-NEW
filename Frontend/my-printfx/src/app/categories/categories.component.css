@@ -60,14 +60,46 @@
 }
 
 .category-name {
+  position: relative;          /* above the faded picture */
   font-size: 18px;
   font-weight: 600;
   color: #1a237e;
 }
 
 .category-count {
+  position: relative;
   font-size: 13px;
-  color: #777;
+  color: #555;
+}
+
+/* Faded category picture behind the centred name */
+.category-tile {
+  overflow: hidden;
+}
+
+.category-bg {
+  position: absolute;
+  inset: 12px;
+  width: calc(100% - 24px);
+  height: calc(100% - 24px);
+  object-fit: contain;
+  opacity: 0.18;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.category-tile:hover .category-bg {
+  opacity: 0.28;
+}
+
+/* Keep the text readable over darker artwork */
+.category-tile .category-name,
+.category-tile .category-count {
+  text-shadow: 0 0 6px #fff, 0 0 12px #fff, 0 0 2px #fff;
+}
+
+.delete-btn {
+  z-index: 1;
 }
 
 .category-tile.uncategorized {

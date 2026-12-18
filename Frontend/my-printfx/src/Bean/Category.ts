@@ -3,6 +3,7 @@
   name: string;
   displayOrder: number;
   productCount: number;
+  imageUrl?: string | null;   // tile background (category picture, else first product's)
 }
 
 export interface CategoryList {

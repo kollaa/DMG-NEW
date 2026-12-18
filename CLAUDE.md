@@ -166,6 +166,8 @@ to `admin/manage-users`. Admin-only buttons (Add Company, Add Product) are hidde
 - `CategoryController` under `/api/companies/{companyId}/categories` (GET public; POST/PUT/DELETE
   admin via SecurityConfig). Scott's 18 categories seeded by `scott-categories.sql`.
 - Deleting a category moves its products to "Uncategorized" (admins only see that tile).
+- Category tiles show a faded picture behind the centred name: `category.image_url` if set
+  (nullable, added by ddl-auto; set via SQL), otherwise the first product's (lowest id) `image_url`.
 - Gap: Add Product has no category dropdown yet — new products land in Uncategorized.
 
 ### Product order forms (`products.order_config`, TEXT JSON)

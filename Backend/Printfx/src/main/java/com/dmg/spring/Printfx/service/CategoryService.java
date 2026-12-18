@@ -32,6 +32,11 @@ public class CategoryService {
             counts.put(((Number) row[0]).longValue(), ((Number) row[1]).longValue());
         }
 
+        Map<Long, String> firstImages = new HashMap<>();
+        for (Object[] row : productCategoryRepository.firstImageByCategoryForCompany(companyId)) {
+            firstImages.put(((Number) row[0]).longValue(), (String) row[1]);
+        }
+
         List<Map<String, Object>> categories = new ArrayList<>();
         for (Category c : categoryRepository.findByCompanyIdOrderByDisplayOrderAscNameAsc(companyId)) {
             Map<String, Object> m = new LinkedHashMap<>();
@@ -39,6 +44,8 @@ public class CategoryService {
             m.put("name", c.getName());
             m.put("displayOrder", c.getDisplayOrder());
             m.put("productCount", counts.getOrDefault(c.getId(), 0L));
+            String image = c.getImageUrl();
+            m.put("imageUrl", image != null && !image.isBlank() ? image : firstImages.get(c.getId()));
             categories.add(m);
         }
 
